@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Notes App</title>
+
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.json">
+
+  <style>
+    body {
+      font-family: Arial;
+      padding: 20px;
+      background: #1e1e2f;
+      color: white;
+    }
+
+    h2 {
+      text-align: center;
+    }
+
+    .box {
+      max-width: 400px;
+      margin: auto;
+    }
+
+    input {
+      padding: 10px;
+      width: 65%;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      padding: 10px;
+      border: none;
+      cursor: pointer;
+      border-radius: 5px;
+      margin: 5px;
+    }
+
+    .add { background: #4CAF50; color: white; }
+    .edit { background: orange; }
+    .delete { background: red; }
+    .ai { background: purple; }
+
+    li {
+      margin-top: 10px;
+      background: #2a2a40;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      border-radius: 5px;
+    }
+  </style>
+</head>
+
+<body>
+
+<h2>🤖 AI Notes App</h2>
+
+<div class="box">
+  <input id="noteInput" placeholder="Write note">
+  <button class="add" onclick="addNote()">Add</button>
+  <button class="ai" onclick="aiSuggest()">AI ✨</button>
+
+  <ul id="list"></ul>
+</div>
+
+<script>
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+let editIndex = -1;
+
+function saveData() {
+  localStorage.setItem("notes", JSON.stringify(notes));
+}
+
+function addNote() {
+  let input = document.getElementById("noteInput");
+  let text = input.value;
+
+  if (text === "") return;
+
+  if (editIndex === -1) {
+    notes.push(text);
+  } else {
+    notes[editIndex] = text;
+    editIndex = -1;
+  }
+
+  input.value = "";
+  saveData();
+  showNotes();
+}
+
+function showNotes() {
+  let list = document.getElementById("list");
+  list.innerHTML = "";
+
+  notes.forEach((note, index) => {
+    let li = document.createElement("li");
+
+    li.innerHTML = `
+      ${note}
+      <div>
+        <button class="edit" onclick="editNote(${index})">Edit</button>
+        <button class="delete" onclick="deleteNote(${index})">X</button>
+      </div>
+    `;
+
+    list.appendChild(li);
+  });
+}
+
+function deleteNote(i) {
+  notes.splice(i, 1);
+  saveData();
+  showNotes();
+}
+
+function editNote(i) {
+  document.getElementById("noteInput").value = notes[i];
+  editIndex = i;
+}
+
+/* 🤖 FAKE AI FEATURE (offline) */
+function aiSuggest() {
+  let input = document.getElementById("noteInput");
+
+  let suggestions = [
+    "Workout at 6 AM 💪",
+    "Study AI for 2 hours 🤖",
+    "Drink more water 💧",
+    "Focus on goals 🚀",
+    "No distractions today 🔥"
+  ];
+
+  let random = suggestions[Math.floor(Math.random() * suggestions.length)];
+  input.value = random;
+}
+
+/* PWA */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("service-worker.js");
+}
+
+showNotes();
+</script>
+
+</body>
+</html>
